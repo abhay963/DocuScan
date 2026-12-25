@@ -4,17 +4,22 @@
   <head>
     <meta charset="UTF-8" />
 
-    <!-- Premium DocuScan Document Favicon -->
+    <!-- DocuScan Rocket Favicon -->
     <link
       rel="icon"
-      type="image/svg+xml"
-      href="https://api.iconify.design/solar:documents-bold-duotone.svg?color=%23ff5a1f"
+      type="image/png"
+      href="https://img.icons8.com/fluency/96/rocket.png"
     />
 
-    <!-- Alternative favicon for older browsers -->
     <link
-      rel="alternate icon"
-      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff5a1f"
+      rel="shortcut icon"
+      type="image/png"
+      href="https://img.icons8.com/fluency/96/rocket.png"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      href="https://img.icons8.com/fluency/192/rocket.png"
     />
 
     <!-- Browser / Mobile -->
@@ -29,7 +34,7 @@
       id="theme-color"
     />
 
-    <!-- Apply saved theme before first paint -->
+    <!-- Apply Saved Theme Before First Paint -->
     <script>
       (function () {
         try {
@@ -37,6 +42,7 @@
           var isLight = saved === "light";
 
           document.documentElement.classList.toggle("dark", !isLight);
+
           document.documentElement.style.colorScheme =
             isLight ? "light" : "dark";
 
@@ -96,14 +102,11 @@
       content="DocuScan"
     />
 
-    <!-- Apple / Mobile -->
-    <link
-      rel="apple-touch-icon"
-      href="https://api.iconify.design/solar:documents-bold-duotone.svg?color=%23ff5a1f"
-    />
-
     <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
 
     <link
       rel="preconnect"
