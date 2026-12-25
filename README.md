@@ -1,250 +1,115 @@
-# 📄 DocuScan — AI Document Extraction
+# DocuScan — AI Business Intelligence & Finance Automation
 
-<p align="center">
-  <b>Turn any PDF into structured, machine-readable JSON using OCR + AI.</b>
-</p>
+Turn unstructured business data — PDFs, scanned documents, images, Excel,
+CSV, JSON — into structured, validated, searchable business intelligence.
 
-<p align="center">
-  <a href="https://docu-scan-red.vercel.app/">
-    <img src="https://img.shields.io/badge/🚀_Live_Demo-DocuScan-2563EB?style=for-the-badge" />
-  </a>
-</p>
+## Architecture
 
-
-
----
-
-## 🚀 Live Demo
-
-### 👉 [DocuScan — AI Document Extraction](https://docu-scan-red.vercel.app/)
-
-Upload a PDF and DocuScan will extract readable text, identify meaningful entities using AI, and return structured JSON.
-
----
-
-## ✨ Features
-
-- 📄 **PDF Upload** — Process PDF documents through a REST API
-- 🔍 **Smart Text Extraction** — Extracts text directly from digital PDFs
-- 👁️ **OCR Fallback** — Uses Tesseract.js for scanned PDFs
-- 🤖 **AI Entity Extraction** — Dynamically identifies meaningful entities
-- 🧩 **Document Chunking** — Handles larger document content efficiently
-- ♻️ **Deduplication** — Removes repeated entities
-- 📊 **Confidence Scores** — Returns confidence for extracted entities
-- ⚡ **Structured JSON** — Clean, machine-readable API response
-- 🎨 **Interactive UI** — Simple React-based document processing interface
-
----
-
-## 🧠 How It Works
-
-```text
-            📄 PDF Upload
-                  │
-                  ▼
-        🔍 PDF Text Extraction
-                  │
-            Enough Text?
-             /         \
-           YES          NO
-            │            │
-            │       👁️ OCR
-            │       Tesseract
-            │            │
-            └──────┬─────┘
-                   ▼
-              🧹 Clean Text
-                   │
-                   ▼
-              🧩 Chunking
-                   │
-                   ▼
-             🤖 Groq AI
-                   │
-                   ▼
-          🏷️ Entity Extraction
-                   │
-                   ▼
-           ♻️ Deduplication
-                   │
-                   ▼
-             { JSON } ⚡
+```
+backend/   Express 5 API (Node.js ESM)
+  src/
+    server.js               App entry, route mounting, error handling
+    config/db.js            Neon PostgreSQL pool (pg)
+    db/schema.sql           Multi-tenant schema + RLS policies
+    db/migrate.js           Safe migration runner (npm run migrate)
+    middleware/auth.js      JWT verification (httpOnly cookie), tenant resolution, withTenant()
+    routes/
+      business.routes.js    Workspace profile + onboarding
+      documents.routes.js   Upload, list, review, confirm→records, download
+      modules.js            CRUD factory → invoices/vendors/expenses/sales/
+                            products/payments/purchase-orders/goods-receipts
+      reconciliation.routes.js  Three-way match, duplicates, payments, tax
+      analytics.routes.js   Dashboard KPIs, monthly series, CSV exports
+      copilot.routes.js     AI chat with safe tool-calling
+      crud.js               Generic tenant-scoped CRUD factory
+    services/
+      ingestion/index.js    Per-format parsers (pdf/image/xlsx/csv/json/txt)
+      pipeline.js           Classify → extract → normalize → validate
+      document.service.js   Legacy entity extraction (pdf-parse + Tesseract + Groq)
+      jobs.js               Async document processing queue
+      copilot.service.js    Tool-calling analytics copilot (no arbitrary SQL)
+frontend/  React 19 + Vite + Tailwind 4 + Recharts + Framer Motion
+  src/pages/   Landing, Onboarding, Dashboard, Documents, DocumentReview,
+               Reconciliation, Analytics, Copilot, Settings, module CRUD pages
 ```
 
----
+## Multi-tenancy & security
 
-## 🤖 Dynamic Entity Extraction
+- Clerk authentication (`@clerk/backend` `verifyToken`) → local `users` row.
+- One user → one `businesses` workspace (`owner_user_id` UNIQUE).
+- **Postgres Row-Level Security** on every business-scoped table, enforced by
+  `SET LOCAL app.business_id` inside `withTenant()` transactions.
+- `business_id` is never accepted from the client; ownership derives solely
+  from the verified JWT identity.
+- All queries are parameterized; CRUD fields are allowlisted.
 
-DocuScan is **not limited to invoices**. It can dynamically extract entities from different types of documents.
+## Processing pipeline
 
-```text
-👤 PERSON          🏢 ORGANIZATION
-📍 LOCATION        📧 EMAIL
-☎️ PHONE           📅 DATE
-💰 AMOUNT          🔗 URL
-🧾 INVOICE_NUMBER  💼 JOB_TITLE
-🛠️ SKILL           📦 PRODUCT
-📑 CONTRACT        🔢 REFERENCE_NUMBER
+```
+Upload → detect type → ingest (pdf-text | OCR | xlsx | csv | json | txt)
+       → Groq structured extraction (doc_type + fields + items + records)
+       → normalize (amounts, dates, GSTIN) → validate (totals, GST, line math)
+       → status: extracted | needs_review | failed
+       → user review → confirm → invoice/expense/sale/PO/GR + vendor upsert
 ```
 
-The AI is instructed to extract only information explicitly present in the document and avoid guessing missing information.
+## Setup
 
----
-
-## 📤 Example Response
-
-```json
-{
-  "success": true,
-  "document": {
-    "fileName": "sample_invoice.pdf",
-    "mimeType": "application/pdf",
-    "pageCount": 1
-  },
-  "extraction": {
-    "source": "pdf-text",
-    "textLength": 542
-  },
-  "entities": [
-    {
-      "type": "ORGANIZATION",
-      "value": "Acme Technologies",
-      "confidence": 0.98,
-      "page": 1
-    },
-    {
-      "type": "AMOUNT",
-      "value": "$1,250",
-      "confidence": 0.97,
-      "page": 1
-    }
-  ]
-}
-```
-
----
-
-## 🛠️ Tech Stack
-
-<p align="center">
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq-AI-F55036?style=for-the-badge)
-![Tesseract](https://img.shields.io/badge/Tesseract-OCR-blue?style=for-the-badge)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
-
-</p>
-
----
-
-## 📁 Project Structure
-
-```text
-DocuScan/
-│
-├── backend/
-│   └── src/
-│       ├── server.js
-│       ├── routes/
-│       │   └── document.routes.js
-│       └── services/
-│           └── document.service.js
-│
-├── frontend/
-│   └── src/
-│       ├── App.jsx
-│       ├── App.css
-│       └── main.jsx
-│
-└── README.md
-```
-
----
-
-## ⚙️ Run Locally
-
-### 1. Clone
-
-```bash
-git clone https://github.com/abhay963/DocuScan.git
-cd DocuScan
-```
-
-### 2. Backend
+### Backend
 
 ```bash
 cd backend
 npm install
-```
-
-Create `.env`:
-
-```env
-PORT=5000
-GROQ_API_KEY=your_groq_api_key
-```
-
-Run:
-
-```bash
+cp .env.example .env   # fill in values
+npm run migrate        # applies schema.sql to Neon (idempotent)
 npm run dev
 ```
 
-### 3. Frontend
+Required env vars (`backend/.env`):
+
+| Var | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `GROQ_API_KEY` | Groq API key for extraction + copilot |
+| `JWT_SECRET` | Secret for signing session JWTs |
+| `JWT_TTL` | Token lifetime (default 7d) |
+| `PORT` | API port (default 5000) |
+| `CORS_ORIGINS` | Comma-separated frontend origins |
+
+### Frontend
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env   # VITE_API_URL
 npm run dev
 ```
 
----
+## API overview (all under `/api/v1`, Bearer token required)
 
-## 🔄 Processing Pipeline
+- `GET/POST/PATCH /business`, `POST /business/onboarding`
+- `POST/GET/DELETE /documents`, `GET /documents/:id`, `GET /documents/:id/file`,
+  `POST /documents/:id/confirm`
+- CRUD: `/invoices` `/vendors` `/expenses` `/sales` `/products` `/payments`
+  `/purchase-orders` `/goods-receipts` (list supports `?page&limit&q&from&to&filters`)
+- `POST /reconciliation/run`, `GET /reconciliation`
+- `GET /analytics/dashboard`, `GET /analytics/report/:type.csv`
+- `POST /copilot/chat`, `GET/DELETE /copilot/history`
 
-```text
-PDF → Text Extraction → OCR Fallback → Cleaning
-    → Chunking → AI Extraction → Validation
-    → Deduplication → Structured JSON
+## Testing
+
+```bash
+cd backend && npm test   # node:test unit tests (normalization, hashing, type detection)
+cd frontend && npm run build
 ```
 
-This hybrid approach avoids unnecessary OCR for digital PDFs while still supporting scanned documents.
+## Notes
 
----
-
-## 🔮 Future Improvements
-
-- 🌍 Multi-language OCR
-- 📊 Table extraction
-- 🔐 Authentication & rate limiting
-- ☁️ Cloud document storage
-- 📚 Document history
-- 🔎 Semantic document search
-- ⚙️ Background job processing
-
----
-
-## 👨‍💻 Author
-
-**Abhay Kumar Yadav**
-
-Built with ❤️ using **React, Node.js, Express, Tesseract OCR & Groq AI**.
-
-<p align="center">
-  <a href="https://docu-scan-red.vercel.app/">
-    <img src="https://img.shields.io/badge/Try_DocuScan_Now-🚀-2563EB?style=for-the-badge" />
-  </a>
-</p>
-
----
-
-<p align="center">
-  <b>📄 PDF → 👁️ OCR → 🤖 AI → 🏷️ Entities → ⚡ JSON</b>
-</p>
-
-<p align="center">
-  ⭐ If you like DocuScan, consider starring the repository!
-</p>
+- Original uploaded files are preserved in `documents.file_data` (BYTEA).
+- Duplicate uploads are detected via SHA-256 file hash per business.
+- Low-confidence or validation-flagged extractions go to `needs_review`
+  and are never auto-posted to financial records.
+- The copilot uses a fixed set of parameterized analytics tools — the LLM
+  cannot execute arbitrary SQL or cross tenant boundaries.
+- LangGraph agent services can be added later behind the same tool layer;
+  the copilot service is already structured as explicit state + tool loop.
