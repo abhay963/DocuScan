@@ -1,12 +1,20 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
 
-    <!-- Favicon - Online PDF Icon -->
+    <!-- Premium DocuScan Document Favicon -->
     <link
       rel="icon"
-      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff4500"
+      type="image/svg+xml"
+      href="https://api.iconify.design/solar:documents-bold-duotone.svg?color=%23ff5a1f"
+    />
+
+    <!-- Alternative favicon for older browsers -->
+    <link
+      rel="alternate icon"
+      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff5a1f"
     />
 
     <!-- Browser / Mobile -->
@@ -21,17 +29,28 @@
       id="theme-color"
     />
 
-    <!-- Apply saved theme before first paint (defaults to dark) -->
+    <!-- Apply saved theme before first paint -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem("docuscan-theme");
           var isLight = saved === "light";
+
           document.documentElement.classList.toggle("dark", !isLight);
-          document.documentElement.style.colorScheme = isLight ? "light" : "dark";
-          document.documentElement.style.backgroundColor = isLight ? "#f8f9fb" : "#090707";
+          document.documentElement.style.colorScheme =
+            isLight ? "light" : "dark";
+
+          document.documentElement.style.backgroundColor =
+            isLight ? "#f8f9fb" : "#090707";
+
           var meta = document.getElementById("theme-color");
-          if (meta) meta.setAttribute("content", isLight ? "#f8f9fb" : "#090707");
+
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              isLight ? "#f8f9fb" : "#090707"
+            );
+          }
         } catch (e) {
           document.documentElement.classList.add("dark");
         }
@@ -41,28 +60,30 @@
     <!-- SEO -->
     <meta
       name="description"
-      content="DocuScan — AI-powered PDF document extraction and intelligent entity recognition."
+      content="DocuScan — AI-powered document intelligence. Extract, analyze, and transform PDF documents into structured data using intelligent AI and OCR."
     />
 
     <meta
       name="keywords"
-      content="OCR, PDF extraction, AI, document processing, entity extraction, DocuScan"
+      content="DocuScan, AI document intelligence, PDF extraction, OCR, AI document processing, entity extraction, intelligent document processing"
     />
 
+    <meta name="author" content="DocuScan" />
+
     <meta
-      name="author"
-      content="DocuScan"
+      name="robots"
+      content="index, follow"
     />
 
     <!-- Open Graph -->
     <meta
       property="og:title"
-      content="DocuScan — AI Document Extraction"
+      content="DocuScan — AI Document Intelligence"
     />
 
     <meta
       property="og:description"
-      content="Extract structured data and entities from PDF documents using AI-powered OCR."
+      content="Transform documents into structured intelligence with AI-powered OCR, PDF extraction, and intelligent entity recognition."
     />
 
     <meta
@@ -70,17 +91,19 @@
       content="website"
     />
 
+    <meta
+      property="og:site_name"
+      content="DocuScan"
+    />
+
     <!-- Apple / Mobile -->
     <link
       rel="apple-touch-icon"
-      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff4500"
+      href="https://api.iconify.design/solar:documents-bold-duotone.svg?color=%23ff5a1f"
     />
 
-    <!-- Google Font -->
-    <link
-      rel="preconnect"
-      href="https://fonts.googleapis.com"
-    />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
 
     <link
       rel="preconnect"
@@ -93,15 +116,14 @@
       rel="stylesheet"
     />
 
-    <!-- Font Awesome Online Icons -->
+    <!-- Font Awesome Icons -->
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
 
-    <title>
-      DocuScan — AI Document Extraction
-    </title>
+    <!-- Application Title -->
+    <title>DocuScan — AI Document Intelligence</title>
   </head>
 
   <body>
