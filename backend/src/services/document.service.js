@@ -60,7 +60,7 @@ function getGroqClient() {
 |--------------------------------------------------------------------------
 */
 
-async function extractPDFText(pdfBuffer) {
+export async function extractPDFText(pdfBuffer) {
     console.log(
         "Trying normal PDF text extraction..."
     );
@@ -170,7 +170,7 @@ async function performOCR(
 |--------------------------------------------------------------------------
 */
 
-async function extractTextUsingOCR(
+export async function extractTextUsingOCR(
     pdfBuffer
 ) {
     console.log(
@@ -222,7 +222,7 @@ async function extractTextUsingOCR(
 |--------------------------------------------------------------------------
 */
 
-function cleanText(text) {
+export function cleanText(text) {
     return text
         .replace(/\r/g, "")
         .replace(/[ \t]+/g, " ")
@@ -237,7 +237,7 @@ function cleanText(text) {
 |--------------------------------------------------------------------------
 */
 
-function splitTextIntoChunks(text) {
+export function splitTextIntoChunks(text) {
     const chunks = [];
 
     let start = 0;
@@ -290,7 +290,7 @@ function splitTextIntoChunks(text) {
 |--------------------------------------------------------------------------
 */
 
-function extractJSON(text) {
+export function extractJSON(text) {
     if (!text) {
         throw new Error(
             "Empty model response"

@@ -6,7 +6,7 @@
     <!-- Favicon - Online PDF Icon -->
     <link
       rel="icon"
-      href="https://api.iconify.design/solar:file-text-bold.svg?color=%232563eb"
+      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff4500"
     />
 
     <!-- Browser / Mobile -->
@@ -17,8 +17,26 @@
 
     <meta
       name="theme-color"
-      content="#0f172a"
+      content="#090707"
+      id="theme-color"
     />
+
+    <!-- Apply saved theme before first paint (defaults to dark) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("docuscan-theme");
+          var isLight = saved === "light";
+          document.documentElement.classList.toggle("dark", !isLight);
+          document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+          document.documentElement.style.backgroundColor = isLight ? "#f8f9fb" : "#090707";
+          var meta = document.getElementById("theme-color");
+          if (meta) meta.setAttribute("content", isLight ? "#f8f9fb" : "#090707");
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
 
     <!-- SEO -->
     <meta
@@ -55,7 +73,7 @@
     <!-- Apple / Mobile -->
     <link
       rel="apple-touch-icon"
-      href="https://api.iconify.design/solar:file-text-bold.svg?color=%232563eb"
+      href="https://api.iconify.design/solar:file-text-bold.svg?color=%23ff4500"
     />
 
     <!-- Google Font -->
@@ -71,7 +89,7 @@
     />
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
 
