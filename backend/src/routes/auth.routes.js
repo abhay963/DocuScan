@@ -13,10 +13,11 @@ const TOKEN_TTL = process.env.JWT_TTL || "7d";
 const COOKIE_NAME = "ds_token";
 
 function cookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   };

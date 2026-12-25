@@ -1,6 +1,8 @@
-// API client — session is carried by the httpOnly `ds_token` cookie.
+// API client — session is carried by the httpOnly `ds_token` cookie
+// with fallback to Authorization header for cross-origin scenarios.
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const TOKEN_KEY = "docuscan_token";
 
 export class ApiError extends Error {
   constructor(message, status, data) {
@@ -29,6 +31,14 @@ export async function api(path, { method = "GET", body, formData, params } = {})
     headers["Content-Type"] = "application/json";
     payload = JSON.stringify(body);
   }
+
+  // Add Authorization header from localStorage as fallback for cross-origin
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  } catch {}
 
   const res = await fetch(url, {
     method,

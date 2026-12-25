@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { api } from "./api";
 
 const AuthContext = createContext(null);
+const TOKEN_KEY = "docuscan_token";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -29,6 +30,9 @@ export function AuthProvider({ children }) {
     refresh();
     const onUnauthorized = () => {
       setUser(null);
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {}
     };
     window.addEventListener("docuscan:unauthorized", onUnauthorized);
     return () => window.removeEventListener("docuscan:unauthorized", onUnauthorized);
@@ -37,12 +41,24 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const res = await api("/auth/login", { method: "POST", body: { email, password } });
     setUser(res.user);
+    // Store token in localStorage as fallback for cross-origin scenarios
+    if (res.token) {
+      try {
+        localStorage.setItem(TOKEN_KEY, res.token);
+      } catch {}
+    }
     return res.user;
   }, []);
 
   const register = useCallback(async (name, email, password) => {
     const res = await api("/auth/register", { method: "POST", body: { name, email, password } });
     setUser(res.user);
+    // Store token in localStorage as fallback for cross-origin scenarios
+    if (res.token) {
+      try {
+        localStorage.setItem(TOKEN_KEY, res.token);
+      } catch {}
+    }
     return res.user;
   }, []);
 
@@ -51,6 +67,9 @@ export function AuthProvider({ children }) {
       await api("/auth/logout", { method: "POST" });
     } finally {
       setUser(null);
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {}
     }
   }, []);
 
